@@ -34,3 +34,9 @@ This creates `SpectraPen.exe` and `SpectraPen-Setup.msi` in the main folder. To 
 |---|---|
 | `src` | The app (C#, WPF) |
 | `installer` | Installer definition, helper and build script |
+
+## License
+
+Copyright (C) 2026 MMercer88
+
+Spectra Pen is free software under the [GNU General Public License, version 3](LICENSE). You can use, change and share it, but if you share a version of it, you must make its source code available under the same license. It comes with no warranty.
