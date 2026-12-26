@@ -1,0 +1,113 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Spectra Pen" Manufacturer="Spectra Pen" Version="1.1.0" UpgradeCode="6B0B7C5E-2B1D-4E0A-9B55-7D3A1C9E42F1" Scope="perUser" Compressed="yes">
+    <SummaryInformation Description="Draw on your screen" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Spectra Pen is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <Launch Condition="Installed OR (VersionNT64 AND WINBUILD &gt;= 17763)" Message="Spectra Pen needs 64-bit Windows 10 (version 1809) or Windows 11." />
+    <Property Id="WINBUILD"><RegistrySearch Id="Build" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" Name="CurrentBuildNumber" Type="raw" /></Property>
+    <Icon Id="App.ico" SourceFile="src\app.ico" />
+    <Property Id="ARPPRODUCTICON" Value="App.ico" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="DESKTOP" Value="1" />
+    <Property Id="LAUNCH" Value="1" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs"><Directory Id="INSTALLFOLDER" Name="Spectra Pen" /></Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <Component Id="App" Directory="INSTALLFOLDER" Guid="0D9C7B0E-6D0C-4A53-8E0B-4C6E6C2F7A11">
+        <RegistryValue Root="HKCU" Key="Software\Spectra Pen" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+        <File Id="Exe" Source="$(Exe)" Name="SpectraPen.exe" />
+        <RemoveFolder Id="RmApp" On="uninstall" />
+        <RemoveFolder Id="RmPrograms" Directory="ProgramsDir" On="uninstall" />
+      </Component>
+      <Component Id="StartMenu" Directory="ProgramMenuFolder" Guid="3E4D6E0B-8C3C-4B0E-A7C9-0C8B8E1C5B22">
+        <RegistryValue Root="HKCU" Key="Software\Spectra Pen" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+        <Shortcut Id="StartLink" Name="Spectra Pen" Description="Draw on your screen" Target="[INSTALLFOLDER]SpectraPen.exe" WorkingDirectory="INSTALLFOLDER" Icon="App.ico" />
+      </Component>
+      <Component Id="Desktop" Directory="DesktopFolder" Guid="9F8A2D37-51B4-4D7E-8E53-2A6F0B7D9C33" Condition="DESKTOP">
+        <RegistryValue Root="HKCU" Key="Software\Spectra Pen" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+        <Shortcut Id="DesktopLink" Name="Spectra Pen" Description="Draw on your screen" Target="[INSTALLFOLDER]SpectraPen.exe" WorkingDirectory="INSTALLFOLDER" Icon="App.ico" />
+      </Component>
+    </Feature>
+
+    <CustomAction Id="CloseApp" BinaryRef="CloseExe" ExeCommand="" Execute="immediate" Impersonate="yes" Return="check" />
+    <CustomAction Id="Cleanup" FileRef="Exe" ExeCommand="/uninstall-cleanup" Execute="deferred" Impersonate="yes" Return="ignore" />
+    <CustomAction Id="LaunchApp" FileRef="Exe" ExeCommand="" Execute="immediate" Impersonate="yes" Return="asyncNoWait" />
+    <InstallExecuteSequence>
+      <Custom Action="CloseApp" Before="InstallValidate" />
+      <Custom Action="Cleanup" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <Binary Id="CloseExe" SourceFile="$(CloseExe)" />
+    <Binary Id="Banner" SourceFile="installer\banner.bmp" />
+    <UI Id="Ui">
+      <Error Id="1722" Message="Setup stopped because Spectra Pen is still open." />
+      <TextStyle Id="Body" FaceName="Segoe UI" Size="9" />
+      <TextStyle Id="Title" FaceName="Segoe UI Semibold" Size="13" />
+      <Property Id="DefaultUIFont" Value="Body" />
+      <Property Id="ErrorDialog" Value="ErrorDlg" />
+      <Property Id="DONETEXT" Value="Spectra Pen is ready. You can find it in the Start menu." />
+      <Dialog Id="WelcomeDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" >
+        <Control Id="Install" Type="PushButton" X="210" Y="192" Width="70" Height="18" Text="Install" Default="yes"><Publish Event="EndDialog" Value="Return" /></Control><Control Id="Cancel" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Cancel" Cancel="yes"><Publish Event="SpawnDialog" Value="CancelDlg" /></Control><Control Id="DESKTOPBox" Type="CheckBox" X="20" Y="140" Width="330" Height="17" Property="DESKTOP" CheckBoxValue="1" Text="Add a desktop shortcut" />
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}Install Spectra Pen" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="Draw, highlight and present on top of anything on your screen. It installs just for you and doesn't need administrator access." />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="MaintDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" >
+        <Control Id="Repair" Type="PushButton" X="135" Y="192" Width="70" Height="18" Text="Repair" Default="yes"><Publish Event="ReinstallMode" Value="amus" /><Publish Event="Reinstall" Value="ALL" /><Publish Event="EndDialog" Value="Return" /></Control><Control Id="Remove" Type="PushButton" X="210" Y="192" Width="70" Height="18" Text="Remove" ><Publish Event="Remove" Value="ALL" /><Publish Property="DONETEXT" Value="Spectra Pen was removed. Your settings were kept in case you install it again." /><Publish Event="EndDialog" Value="Return" /></Control><Control Id="Cancel" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Cancel" Cancel="yes"><Publish Event="SpawnDialog" Value="CancelDlg" /></Control>
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}Spectra Pen is already installed" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="You can install it again to repair it, or remove it from this PC. Your settings are kept either way." />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="ProgressDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" Modeless="yes">
+        <Control Id="Cancel" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Cancel" Cancel="yes"><Publish Event="SpawnDialog" Value="CancelDlg" /></Control><Control Id="Bar" Type="ProgressBar" X="20" Y="140" Width="330" Height="8" ProgressBlocks="no" Text="Progress"><Subscribe Event="SetProgress" Attribute="Progress" /></Control>
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}Working on it" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="This usually takes a few seconds." />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="DoneDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" >
+        <Control Id="Finish" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Finish" Default="yes" Cancel="yes"><Publish Event="DoAction" Value="LaunchApp" Order="1" Condition="LAUNCH AND NOT (REMOVE=&quot;ALL&quot;)" /><Publish Event="EndDialog" Value="Return" Order="2" /></Control><Control Id="LAUNCHBox" Type="CheckBox" X="20" Y="140" Width="330" Height="17" Property="LAUNCH" CheckBoxValue="1" Text="Open Spectra Pen now" HideCondition="REMOVE=&quot;ALL&quot;" />
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}All done" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="[DONETEXT]" />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="FatalDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" >
+        <Control Id="Close" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Close" Default="yes" Cancel="yes"><Publish Event="EndDialog" Value="Exit" /></Control>
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}Setup didn't finish" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="Something went wrong and nothing was changed. Close Spectra Pen if it is open, then run setup again." />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="CanceledDlg" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" >
+        <Control Id="Close" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Close" Default="yes" Cancel="yes"><Publish Event="EndDialog" Value="Exit" /></Control>
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}Setup was canceled" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="Nothing was changed. You can run setup again any time." />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="MsiRMFilesInUse" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" KeepModeless="yes">
+        <Control Id="Ok" Type="PushButton" X="190" Y="192" Width="90" Height="18" Text="Close it and continue" Default="yes"><Publish Event="RMShutdownAndRestart" Value="0" /><Publish Event="EndDialog" Value="Return" /></Control><Control Id="Cancel" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Cancel" Cancel="yes"><Publish Event="EndDialog" Value="Exit" /></Control><Control Id="List" Type="ListBox" X="20" Y="134" Width="330" Height="40" Property="FileInUseProcess" Sunken="yes" TabSkip="yes" />
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}Spectra Pen is open" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="Save your drawing first if you want to keep it. Setup will then close Spectra Pen and continue." />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="FilesInUse" Width="370" Height="220" Title="[ProductName] Setup" NoMinimize="yes" KeepModeless="yes">
+        <Control Id="Retry" Type="PushButton" X="210" Y="192" Width="70" Height="18" Text="Try again" Default="yes"><Publish Event="EndDialog" Value="Retry" /></Control><Control Id="Exit" Type="PushButton" X="285" Y="192" Width="70" Height="18" Text="Cancel" Cancel="yes"><Publish Event="EndDialog" Value="Exit" /></Control><Control Id="Ignore" Type="PushButton" X="135" Y="192" Width="70" Height="18" Text="Ignore" ><Publish Event="EndDialog" Value="Ignore" /></Control><Control Id="List" Type="ListBox" X="20" Y="134" Width="330" Height="40" Property="FileInUseProcess" Sunken="yes" TabSkip="yes" />
+        <Control Id="TitleText" Type="Text" X="20" Y="72" Width="330" Height="20" Transparent="yes" NoPrefix="yes" Text="{\Title}Spectra Pen is open" />
+        <Control Id="BodyText" Type="Text" X="20" Y="96" Width="330" Height="36" Transparent="yes" NoPrefix="yes" Text="Close these apps, then choose Try again." />
+        <Control Id="Banner" Type="Bitmap" X="0" Y="0" Width="370" Height="59" TabSkip="no" Text="Banner" /><Control Id="Line" Type="Line" X="0" Y="182" Width="370" Height="0" />
+      </Dialog>
+      <Dialog Id="CancelDlg" Width="270" Height="85" Title="[ProductName] Setup" NoMinimize="yes" ><Control Id="No" Type="PushButton" X="110" Y="58" Width="70" Height="18" Text="Keep going" Default="yes" Cancel="yes"><Publish Event="EndDialog" Value="Return" /></Control><Control Id="Yes" Type="PushButton" X="185" Y="58" Width="70" Height="18" Text="Cancel setup" ><Publish Event="EndDialog" Value="Exit" /></Control><Control Id="Text" Type="Text" X="15" Y="15" Width="240" Height="35" NoPrefix="yes" TabSkip="no" Text="Cancel setup?" /></Dialog>
+      <Dialog Id="ErrorDlg" Width="270" Height="85" Title="[ProductName] Setup" NoMinimize="yes" ErrorDialog="yes"><Control Id="Y" Type="PushButton" X="100" Y="58" Width="56" Height="18" TabSkip="yes" Text="Yes"><Publish Event="EndDialog" Value="ErrorYes" /></Control><Control Id="A" Type="PushButton" X="100" Y="58" Width="56" Height="18" TabSkip="yes" Text="Cancel"><Publish Event="EndDialog" Value="ErrorAbort" /></Control><Control Id="C" Type="PushButton" X="100" Y="58" Width="56" Height="18" TabSkip="yes" Text="Cancel"><Publish Event="EndDialog" Value="ErrorCancel" /></Control><Control Id="I" Type="PushButton" X="100" Y="58" Width="56" Height="18" TabSkip="yes" Text="Ignore"><Publish Event="EndDialog" Value="ErrorIgnore" /></Control><Control Id="N" Type="PushButton" X="100" Y="58" Width="56" Height="18" TabSkip="yes" Text="No"><Publish Event="EndDialog" Value="ErrorNo" /></Control><Control Id="O" Type="PushButton" X="100" Y="58" Width="56" Height="18" TabSkip="yes" Text="OK"><Publish Event="EndDialog" Value="ErrorOk" /></Control><Control Id="R" Type="PushButton" X="100" Y="58" Width="56" Height="18" TabSkip="yes" Text="Retry"><Publish Event="EndDialog" Value="ErrorRetry" /></Control><Control Id="ErrorText" Type="Text" X="15" Y="15" Width="240" Height="35" NoPrefix="yes" TabSkip="no" Text="Error" /></Dialog>
+      <InstallUISequence>
+        <Show Dialog="FatalDlg" OnExit="error" />
+        <Show Dialog="CanceledDlg" OnExit="cancel" />
+        <Show Dialog="DoneDlg" OnExit="success" />
+        <Show Dialog="WelcomeDlg" After="CostFinalize" Condition="NOT Installed" />
+        <Show Dialog="MaintDlg" After="WelcomeDlg" Condition="Installed" />
+        <Show Dialog="ProgressDlg" After="MaintDlg" />
+      </InstallUISequence>
+      <UIText Id="bytes" Value="bytes" /><UIText Id="KB" Value="KB" /><UIText Id="MB" Value="MB" /><UIText Id="GB" Value="GB" />
+    </UI>
+  </Package>
+</Wix>

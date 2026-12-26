@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net7.0-windows</TargetFramework>
+    <RootNamespace>SpectraPen</RootNamespace>
+    <AssemblyName>SpectraPen</AssemblyName>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>11</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <RollForward>LatestMajor</RollForward>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <NoWarn>WFAC010;NETSDK1138</NoWarn>
+    <Version>1.1.0</Version>
+    <AssemblyTitle>Spectra Pen</AssemblyTitle>
+    <Company>Spectra Pen</Company>
+    <Product>Spectra Pen</Product>
+    <StartupObject>SpectraPen.Program</StartupObject>
+  </PropertyGroup>
+  <ItemGroup><Resource Include="app.ico" /></ItemGroup>
+  <ItemGroup><RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.EnablePointerSupport" Value="true" /></ItemGroup>
+</Project>
